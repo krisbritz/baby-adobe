@@ -28,9 +28,9 @@ export class ColorUtils {
 
     const l = 116 * fy - 16
     const a = 500 * (fx - fy)
-    const b = 200 * (fy - fz)
+    const labB = 200 * (fy - fz)
 
-    return { l, a, b }
+    return { l, a, b: labB }
   }
 
   static deltaE(

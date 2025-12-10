@@ -1,5 +1,4 @@
 import { Layer } from './Layer'
-import { Layer as LayerType, BlendMode } from '../../types/layer.types'
 
 export class LayerManager {
   private layers: Layer[] = []
@@ -14,6 +13,8 @@ export class LayerManager {
       locked: false,
       imageData: options?.imageData || null,
       canvas: null,
+      x: 0,
+      y: 0,
     })
     this.layers.push(newLayer)
     return newLayer

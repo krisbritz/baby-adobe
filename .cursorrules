@@ -1,0 +1,223 @@
+# Baby Adobe - Cursor Rules
+
+## Project Overview
+
+Baby Adobe is a web-based image editor inspired by Adobe Photoshop, built with React, TypeScript, Canvas API, and modern web technologies. The application provides core image editing features including layers, tools, selections, and AI-powered Generative Fill.
+
+## Technology Stack
+
+- **Framework:** React 18+ with TypeScript
+- **Build Tool:** Vite
+- **State Management:** Zustand
+- **Styling:** Tailwind CSS
+- **Canvas Rendering:** HTML5 Canvas API
+- **Type System:** TypeScript (strict mode enabled)
+
+## Code Style & Conventions
+
+### TypeScript
+
+- **Strict Mode:** Always enabled - no implicit any, strict null checks, etc.
+- **Type Definitions:** Place all TypeScript interfaces and types in `src/types/` directory
+- **Type Imports:** Use type imports when importing only types: `import type { ... } from '...'`
+- **No Unused Variables:** Enable `noUnusedLocals` and `noUnusedParameters`
+- **Interfaces vs Types:** Prefer interfaces for object shapes, use types for unions/intersections
+- **Naming:** Use PascalCase for types/interfaces, camelCase for variables/functions
+
+### React Components
+
+- **Component Files:** Use PascalCase for component file names (e.g., `PropertiesPanel.tsx`)
+- **Default Exports:** Use default exports for React components
+- **Functional Components:** Prefer functional components with hooks over class components
+- **Custom Hooks:** Prefix with `use` (e.g., `useKeyboardShortcuts.ts`)
+- **Props Interface:** Define props interfaces above or in the same file as the component
+- **Component Organization:** Group related components in feature folders (e.g., `components/Canvas/`)
+
+### File Structure
+
+```
+src/
+├── components/          # React UI components (grouped by feature)
+├── core/               # Core engine logic (canvas, layers, tools, etc.)
+│   ├── canvas/         # Canvas rendering engine
+│   ├── layers/         # Layer system
+│   ├── tools/          # Tool implementations
+│   ├── selection/      # Selection & masking
+│   ├── history/        # Undo/redo system
+│   └── generative-fill/ # AI fill logic
+├── services/           # Business logic and external integrations
+├── stores/             # Zustand state stores
+├── types/              # TypeScript type definitions
+├── utils/              # Helper functions and utilities
+└── hooks/              # Custom React hooks
+```
+
+### State Management (Zustand)
+
+- **Store Files:** Place in `src/stores/` directory with `.ts` extension
+- **Store Naming:** Use camelCase with "Store" suffix (e.g., `toolStore.ts`, `layerStore.ts`)
+- **Hook Naming:** Export hooks with `use` prefix (e.g., `export const useToolStore = ...`)
+- **Store Structure:** Keep stores focused on a single domain (tools, layers, canvas, etc.)
+- **State Updates:** Use immutable updates, create new objects/arrays rather than mutating
+
+### Canvas & Image Processing
+
+- **Canvas Context:** Always null-check canvas context before use
+- **Performance:** Use `requestAnimationFrame` for smooth rendering
+- **Memory Management:** Dispose of ImageData and offscreen canvases when done
+- **Image Data:** Store image data efficiently, avoid unnecessary copying
+- **Coordinate System:** Be consistent with coordinate transformations and scaling
+
+### Tools Architecture
+
+- **Base Class:** All tools extend the `Tool` base class from `core/tools/Tool.ts`
+- **Tool Naming:** Use PascalCase with "Tool" suffix (e.g., `BrushTool.ts`, `MoveTool.ts`)
+- **Tool Events:** Use the `ToolEvent` interface for mouse/keyboard events
+- **Tool State:** Store tool-specific state in Zustand stores, not in tool instances
+- **Lifecycle:** Implement `onActivate()` and `onDeactivate()` for setup/cleanup
+
+### Layer System
+
+- **Layer Model:** Layers defined in `core/layers/Layer.ts`
+- **Layer Manager:** All layer operations go through `LayerManager`
+- **Layer IDs:** Use unique IDs (consider using nanoid or UUID)
+- **Immutability:** Never mutate layer objects directly, always create new objects
+- **Blend Modes:** Implement in `services/image/BlendModes.ts`
+
+### Error Handling
+
+- **Error Types:** Define custom error types in `src/types/errors.types.ts`
+- **User Feedback:** Always provide user-visible error messages for failures
+- **Validation:** Validate user inputs and canvas operations before execution
+- **Graceful Degradation:** Handle missing features or API failures gracefully
+
+### Styling (Tailwind CSS)
+
+- **Utility Classes:** Use Tailwind utility classes, avoid inline styles
+- **Dark Theme:** Application uses dark theme - use appropriate color classes (`text-gray-300`, `bg-gray-800`, etc.)
+- **Responsive Design:** Use Tailwind responsive prefixes when needed
+- **Custom Styles:** Place custom CSS in `src/styles/globals.css` if needed
+- **Color Palette:** Use consistent color scheme throughout the application
+
+### Performance Guidelines
+
+- **Web Workers:** Consider Web Workers for heavy image processing operations
+- **Debouncing:** Debounce expensive operations (e.g., canvas redraws during brush strokes)
+- **Memoization:** Use `React.memo`, `useMemo`, and `useCallback` appropriately
+- **Lazy Loading:** Lazy load heavy components or AI service modules
+- **Canvas Optimization:** Minimize canvas redraws, use dirty rectangles when possible
+
+### Testing Considerations
+
+- **Test Files:** Place tests next to source files or in `__tests__` directories
+- **Unit Tests:** Test utility functions and core logic independently
+- **Integration Tests:** Test tool workflows and user interactions
+- **Type Safety:** Leverage TypeScript for compile-time safety
+
+### AI/Generative Fill
+
+- **Service Interface:** Use abstract service interface for easy swapping
+- **Mock Service:** Use `MockAIService` for development/testing
+- **Caching:** Implement caching for AI results to improve performance
+- **Error Handling:** Handle API failures and timeouts gracefully
+- **Context Analysis:** Run context analysis locally when possible
+
+### Code Organization Best Practices
+
+- **Single Responsibility:** Each file/class should have a single, well-defined purpose
+- **DRY Principle:** Don't repeat yourself - extract common logic into utilities
+- **Separation of Concerns:** Separate UI (components), business logic (services), and state (stores)
+- **Comments:** Write clear comments for complex algorithms or non-obvious code
+- **Documentation:** Document public APIs and interfaces
+
+### Import Organization
+
+- **Order:** Group imports in this order:
+  1. External libraries (React, third-party)
+  2. Internal absolute imports (@/ or relative to src/)
+  3. Relative imports (../ or ./)
+  4. Type-only imports
+- **Absolute Paths:** Consider using path aliases if frequently importing from deep paths
+
+### Git & Version Control
+
+- **Commit Messages:** Write clear, descriptive commit messages
+- **Branching:** Use meaningful branch names
+- **File Changes:** Don't commit generated files or build artifacts
+
+## Common Patterns
+
+### Tool Implementation Pattern
+
+```typescript
+export class MyTool extends Tool {
+  constructor() {
+    super('tool-name')
+  }
+
+  onActivate(): void {
+    // Setup
+  }
+
+  onDeactivate(): void {
+    // Cleanup
+  }
+
+  handleEvent(event: ToolEvent): void {
+    // Handle tool events
+  }
+}
+```
+
+### Zustand Store Pattern
+
+```typescript
+import { create } from 'zustand'
+
+interface MyStore {
+  value: number
+  setValue: (value: number) => void
+}
+
+export const useMyStore = create<MyStore>((set) => ({
+  value: 0,
+  setValue: (value) => set({ value }),
+}))
+```
+
+### Component Pattern
+
+```typescript
+import { useMyStore } from '../stores/myStore'
+
+interface MyComponentProps {
+  // props
+}
+
+export default function MyComponent({ }: MyComponentProps) {
+  const { value } = useMyStore()
+  
+  return (
+    <div className="p-4">
+      {/* JSX */}
+    </div>
+  )
+}
+```
+
+## Linting & Formatting
+
+- **ESLint:** Follow ESLint rules configured in the project
+- **TypeScript:** Fix all TypeScript errors before committing
+- **Code Style:** Maintain consistent formatting throughout the codebase
+
+## Notes for AI Assistants
+
+- Always maintain type safety - avoid `any` types
+- Prefer functional React components over class components
+- Use Zustand stores for state management, not React Context for app-wide state
+- Canvas operations should be performant - avoid blocking the main thread
+- Follow the existing file structure and naming conventions
+- When adding new features, check if similar patterns exist in the codebase
+- Always handle edge cases and null checks for canvas operations
+- Keep components focused and composable

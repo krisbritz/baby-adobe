@@ -1,7 +1,6 @@
 import { GenerativeFillService } from './GenerativeFillService'
 import { GenerativeFillRequest, GenerativeFillResponse, ContextAnalysis, PromptSuggestion } from '../../types/ai.types'
 import { GenerativeFillCache } from './GenerativeFillCache'
-import { GenerativeFillErrorType, GenerativeFillError } from '../../types/errors.types'
 
 export class MockAIService extends GenerativeFillService {
   private cache: GenerativeFillCache
@@ -37,7 +36,7 @@ export class MockAIService extends GenerativeFillService {
     
     // Create abort controller if not provided
     this.abortController = signal ? null : new AbortController()
-    const abortSignal = signal || this.abortController.signal
+    const abortSignal = signal || (this.abortController ? this.abortController.signal : new AbortController().signal)
     
     // Simulate API delay with cancellation support
     try {
